@@ -61,6 +61,7 @@ ul{padding-left:20px;margin:12px 0 0;max-width:75ch}li{margin:6px 0}
 #tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:14px;background:var(--mist);border-bottom:1px solid var(--line)}#tip p{flex:1 1 260px;font-size:15px}#tip button{background:var(--bg)}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
 dialog h2{font-size:24px;margin-bottom:14px}ol{padding-left:26px;margin:16px 0}ol li{margin:12px 0;font-size:17px;padding-left:4px}ol svg{width:26px;height:26px;padding:3px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}dialog .note{background:var(--mist);margin-bottom:14px}dialog select{margin-top:8px}#copied{min-height:21px;font-size:14px}
+@media screen{.steady{height:100%;overflow:hidden}.steady body{height:100%;height:100dvh;overflow-x:hidden;overflow-y:auto}}
 nav,.phone{display:none}
 /* Phones and upright tablets: one screen at a time, with a bar along the bottom */
 @media screen and (max-width:980px){
@@ -122,6 +123,6 @@ body:not([data-screen=results]) h1{font-size:22px}body:not([data-screen=results]
 <p class="soft">Can't find it? Another app may have opened this page. Copy the link and paste it into Safari, or Chrome on Android.</p>
 <div class="row r2"><input id="link" readonly aria-label="Link to this app"><button id="copy">Copy the link</button></div><div id="copied" role="status"></div>
 <button class="next" id="howclose">Close</button></dialog>
-<nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button></nav>
+<nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>More</button></nav>
 <script src="history.js"></script><script src="plan.js"></script><script src="engine.js"></script><script src="app.js"></script>
 </body></html>

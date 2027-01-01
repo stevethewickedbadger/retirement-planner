@@ -3,7 +3,15 @@
 const el = id => document.getElementById(id), HIDE = 'retirement-planner-tip', ua = navigator.userAgent;
 const inApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), apple = ipad || /iPhone|iPod/.test(ua), android = /Android/.test(ua);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Show a new version straight away, unless someone has already started using the page.
+  let used = !navigator.serviceWorker.controller;
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { used = true; }, { once: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!used) { used = true; location.reload(); } });
+}
+// In iPhone and iPad browsers, scroll the page inside itself, so Safari never shrinks its toolbar and hides the Share button.
+if (apple && !inApp) document.documentElement.classList.add('steady');
 
 // Little pictures of the buttons to look for.
 const pic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -11,9 +19,9 @@ const SHARE = pic('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), LINES 
 const add = `Tap <b>Add to Home Screen</b> ${PLUS}.`, more = `The panel starts with people and apps to send to. Ignore those and tap <b>View More</b> ${DOWN}. If you don't see it, scroll the panel down.`, done = 'Leave <b>Open as Web App</b> switched on and tap <b>Add</b>.';
 // Apple changed where these buttons are in 2025 (version 26) and again in 2026 (version 27).
 const WAYS = {
-  i27: ['iPhone, Safari, iOS 27', [`Tap the three lines ${LINES} at the left of the address bar. If you can't see them, tap the address once to bring them back.`, `Tap <b>Share</b> ${SHARE}.`, more, add, done]],
-  i26: ['iPhone, Safari, iOS 26', [`Look for the Share button ${SHARE} at the bottom of the screen and tap it. If it isn't there, tap the three dots ${DOTS} beside the address, then <b>Share</b>.`, more, add, done]],
-  i18: ['iPhone, Safari, iOS 18 or older', [`Tap the Share button ${SHARE} in the middle of the bottom bar. If you can't see it, scroll up a little.`, 'The panel starts with people and apps to send to. Ignore those and scroll the panel down.', add, 'Tap <b>Add</b>.']],
+  i27: ['iPhone, Safari, iOS 27', [`Tap the three lines ${LINES} in Safari’s own bar, just left of the website address. If you can't see them, tap the website address once to bring them back.`, `Tap <b>Share</b> ${SHARE}.`, more, add, done]],
+  i26: ['iPhone, Safari, iOS 26', [`Look for the Share button ${SHARE} at the bottom of the screen and tap it. If it isn't there, tap the three dots ${DOTS} beside the address, then <b>Share</b>. If both have gone, tap the website address once to bring them back.`, more, add, done]],
+  i18: ['iPhone, Safari, iOS 18 or older', [`Tap the Share button ${SHARE} in the middle of the bottom bar. If it has gone, tap the website address once to bring it back.`, 'The panel starts with people and apps to send to. Ignore those and scroll the panel down.', add, 'Tap <b>Add</b>.']],
   p26: ['iPad, Safari, iPadOS 26 or 27', [`Tap the Share button ${SHARE} at the top of the screen, near the right.`, more, add, done]],
   p18: ['iPad, Safari, iPadOS 18 or older', [`Tap the Share button ${SHARE} at the top right.`, 'Scroll the panel down.', add, 'Tap <b>Add</b>.']],
   chrome: ['iPhone or iPad, Chrome', [`Tap the Share button ${SHARE} at the right of the address bar.`, more, add, 'Tap <b>Add</b>.']],

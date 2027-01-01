@@ -316,7 +316,7 @@ function go(to) {
   document.body.dataset.screen = to;
   for (const b of document.querySelectorAll('nav button')) b.toggleAttribute('aria-current', false), b.dataset.screen === to && b.setAttribute('aria-current', 'page');
   if (!blank()) { drawChart(); drawIncome(); }
-  scrollTo(0, 0);
+  scrollTo(0, 0); document.body.scrollTop = 0;
 }
 function all() { form(); outputs(); }
 

@@ -65,6 +65,7 @@ ul{padding-left:20px;margin:12px 0 0;max-width:75ch}li{margin:6px 0}
 #tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:14px;background:var(--mist);border-bottom:1px solid var(--line)}#tip p{flex:1 1 260px;font-size:15px}#tip button{background:var(--bg)}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
 dialog h2{font-size:24px;margin-bottom:14px}ol{padding-left:26px;margin:16px 0}ol li{margin:12px 0;font-size:17px;padding-left:4px}ol svg{width:26px;height:26px;padding:3px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}dialog .note{background:var(--mist);margin-bottom:14px}dialog select{margin-top:8px}#copied{min-height:21px;font-size:14px}
+@media screen{.steady{height:100%;overflow:hidden}.steady body{height:100%;height:100dvh;overflow-x:hidden;overflow-y:auto}}
 nav,.phone{display:none}
 /* Phones and upright tablets: one screen at a time, with a bar along the bottom */
 @media screen and (max-width:980px){
@@ -126,7 +127,7 @@ body:not([data-screen=results]) h1{font-size:22px}body:not([data-screen=results]
 <p class="soft">Can't find it? Another app may have opened this page. Copy the link and paste it into Safari, or Chrome on Android.</p>
 <div class="row r2"><input id="link" readonly aria-label="Link to this app"><button id="copy">Copy the link</button></div><div id="copied" role="status"></div>
 <button class="next" id="howclose">Close</button></dialog>
-<nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button></nav>
+<nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>More</button></nav>
 <script>
 // Real (after inflation) yearly returns, 1928 to 2025, from Aswath Damodaran, NYU Stern (histretSP.xls, August 2026 file).
 // [year, S&P 500 with dividends, 50/50 10-year US Treasury and Baa corporate bonds]
@@ -778,7 +779,7 @@ function go(to) {
   document.body.dataset.screen = to;
   for (const b of document.querySelectorAll('nav button')) b.toggleAttribute('aria-current', false), b.dataset.screen === to && b.setAttribute('aria-current', 'page');
   if (!blank()) { drawChart(); drawIncome(); }
-  scrollTo(0, 0);
+  scrollTo(0, 0); document.body.scrollTop = 0;
 }
 function all() { form(); outputs(); }
 
@@ -873,7 +874,15 @@ let w0 = ''; const seen = new ResizeObserver(() => { const n = $('chart').client
 const el = id => document.getElementById(id), HIDE = 'retirement-planner-tip', ua = navigator.userAgent;
 const inApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), apple = ipad || /iPhone|iPod/.test(ua), android = /Android/.test(ua);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Show a new version straight away, unless someone has already started using the page.
+  let used = !navigator.serviceWorker.controller;
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { used = true; }, { once: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!used) { used = true; location.reload(); } });
+}
+// In iPhone and iPad browsers, scroll the page inside itself, so Safari never shrinks its toolbar and hides the Share button.
+if (apple && !inApp) document.documentElement.classList.add('steady');
 
 // Little pictures of the buttons to look for.
 const pic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -881,9 +890,9 @@ const SHARE = pic('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), LINES 
 const add = `Tap <b>Add to Home Screen</b> ${PLUS}.`, more = `The panel starts with people and apps to send to. Ignore those and tap <b>View More</b> ${DOWN}. If you don't see it, scroll the panel down.`, done = 'Leave <b>Open as Web App</b> switched on and tap <b>Add</b>.';
 // Apple changed where these buttons are in 2025 (version 26) and again in 2026 (version 27).
 const WAYS = {
-  i27: ['iPhone, Safari, iOS 27', [`Tap the three lines ${LINES} at the left of the address bar. If you can't see them, tap the address once to bring them back.`, `Tap <b>Share</b> ${SHARE}.`, more, add, done]],
-  i26: ['iPhone, Safari, iOS 26', [`Look for the Share button ${SHARE} at the bottom of the screen and tap it. If it isn't there, tap the three dots ${DOTS} beside the address, then <b>Share</b>.`, more, add, done]],
-  i18: ['iPhone, Safari, iOS 18 or older', [`Tap the Share button ${SHARE} in the middle of the bottom bar. If you can't see it, scroll up a little.`, 'The panel starts with people and apps to send to. Ignore those and scroll the panel down.', add, 'Tap <b>Add</b>.']],
+  i27: ['iPhone, Safari, iOS 27', [`Tap the three lines ${LINES} in Safari’s own bar, just left of the website address. If you can't see them, tap the website address once to bring them back.`, `Tap <b>Share</b> ${SHARE}.`, more, add, done]],
+  i26: ['iPhone, Safari, iOS 26', [`Look for the Share button ${SHARE} at the bottom of the screen and tap it. If it isn't there, tap the three dots ${DOTS} beside the address, then <b>Share</b>. If both have gone, tap the website address once to bring them back.`, more, add, done]],
+  i18: ['iPhone, Safari, iOS 18 or older', [`Tap the Share button ${SHARE} in the middle of the bottom bar. If it has gone, tap the website address once to bring it back.`, 'The panel starts with people and apps to send to. Ignore those and scroll the panel down.', add, 'Tap <b>Add</b>.']],
   p26: ['iPad, Safari, iPadOS 26 or 27', [`Tap the Share button ${SHARE} at the top of the screen, near the right.`, more, add, done]],
   p18: ['iPad, Safari, iPadOS 18 or older', [`Tap the Share button ${SHARE} at the top right.`, 'Scroll the panel down.', add, 'Tap <b>Add</b>.']],
   chrome: ['iPhone or iPad, Chrome', [`Tap the Share button ${SHARE} at the right of the address bar.`, more, add, 'Tap <b>Add</b>.']],
