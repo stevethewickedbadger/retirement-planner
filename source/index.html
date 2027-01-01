@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Retirement planner</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b0b10;--soft:#5a5f5c;--mist:#eafaf2;--line:#d5ded9;--band:#00a862;--onband:#0b0b10;--unlucky:#d9571a;--middle:#257de0;--lucky:#00a383;--grey:#c3ccc7;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+@media(prefers-color-scheme:dark){:root{--bg:#07130d;--ink:#eef5f0;--soft:#a3b3a9;--mist:#10241a;--line:#294234;--band:#0b7a4b;--onband:#fff;--unlucky:#e76624;--middle:#338ced;--lucky:#00a888;--grey:#3d5748;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.big{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.6vw,50px);max-width:22ch}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{margin:0;max-width:70ch}.soft{color:var(--soft)}small{font-size:14px}
+.band{padding:clamp(22px,3vw,40px) max(16px,env(safe-area-inset-right),calc((100vw - 1240px)/2)) clamp(22px,3vw,40px) max(16px,env(safe-area-inset-left),calc((100vw - 1240px)/2))}
+.answer{background:var(--band);color:var(--onband)}
+.answer p{margin-top:12px;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:26px;padding-top:18px;border-top:1px solid currentColor}
+.big{font-size:clamp(24px,3.4vw,38px);display:block}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:transparent;padding:0 14px}
+.answer button{border-color:currentColor}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--middle);outline-offset:2px}.answer :focus-visible{outline-color:currentColor}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative;margin-top:14px}.chart svg{display:block;width:100%;height:400px;touch-action:pan-y}
+.chart text{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--soft)}.chart text.lab{fill:var(--ink);font-weight:600}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px #0002;width:230px}
+.tip div{display:flex;justify-content:space-between;gap:10px}.tip b{font-weight:600}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin-top:10px}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}.key .sq{height:12px;border-radius:3px}
+.panel{background:var(--mist);border-radius:14px;padding:18px}
+.panel h3{margin:20px 0 6px}.panel h3:first-child{margin-top:16px}
+label,.lb{display:block;font-size:14px;color:var(--soft)}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--band);border:0;background:transparent}
+input.bad{border-color:var(--unlucky);outline:2px solid var(--unlucky)}
+.row{display:grid;gap:8px;align-items:end;margin-top:10px}.r2{grid-template-columns:repeat(2,minmax(0,1fr))}.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.item{border-top:1px solid var(--line);padding:12px 0}.item .row:first-child{grid-template-columns:minmax(0,1fr) 44px;margin-top:0}
+.item button{padding:0;font-size:20px;line-height:1}
+.add{margin-top:8px;width:100%;border-style:dashed}
+.note{font-size:15px;margin-top:12px;padding:12px;border-radius:8px;background:var(--bg)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin-top:10px}
+.cells button{padding:0;font-size:14px;min-height:38px;background:var(--mist);border-color:transparent}
+.cells button.fail{background:var(--unlucky);color:#fff}.cells button[aria-pressed=true]{outline:2px solid var(--ink);font-weight:600}
+.lower{background:var(--mist)}
+.scroll{overflow:auto;max-height:520px;margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:var(--bg);font-weight:600}
+h3.sub{font-size:17px}.panel .r2>.add{font-size:15px;line-height:1.3;padding:8px}table.sum{margin-top:8px;background:var(--bg);border-radius:8px}.sum th,.sum td{padding:9px 6px;font-size:14px;white-space:normal;background:transparent;position:static}.sum th:first-child,.sum td:first-child{text-align:left;padding-left:10px}.sum td:last-child{padding-right:10px;font-weight:600}.sum tfoot td{font-weight:600;border-bottom:0;border-top:2px solid var(--ink)}
+@media(max-width:600px){.sum th,.sum td{font-size:13px;padding:8px 3px}.sum td:last-child{padding-right:4px}.sum th:first-child,.sum td:first-child{padding-left:5px}.panel{padding:14px 12px}}
+@media(min-width:981px){.main>div:first-child{position:sticky;top:16px}}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+#say{min-height:21px;font-size:14px}
+ul{padding-left:20px;margin:12px 0 0;max-width:75ch}li{margin:6px 0}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr);gap:12px}.facts div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:12px}.facts span:last-child{flex:1}.chart svg{height:330px}}
+[hidden]{display:none!important}
+@media print{.answer button,.panel,.tabs,select,label[for=path]{display:none!important}.main{display:block}.scroll{max-height:none;overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.start{background:var(--ink);color:var(--bg);border-color:var(--ink)}.next{margin-top:18px;width:100%;background:var(--ink);color:var(--bg);border-color:var(--ink)}.item .add{font-size:15px;line-height:1.3;padding:8px}.panel .r2>.add{font-size:15px;line-height:1.3;padding:8px;height:100%}@media print{.next,#intro{display:none!important}}
+#tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:14px;background:var(--mist);border-bottom:1px solid var(--line)}#tip p{flex:1 1 260px;font-size:15px}#tip button{background:var(--bg)}
+nav,.phone{display:none}
+/* Phones and upright tablets: one screen at a time, with a bar along the bottom */
+@media screen and (max-width:980px){
+.phone{display:block}button.phone{display:inline-block}button.next.phone{display:block}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;inset:auto 0 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+nav button{border:0;min-height:54px;padding:4px 2px;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--ink);font-weight:600;background:var(--mist)}
+[data-screen=plan] :is(#left,.lower,.about),[data-screen=results] :is(.panel,.lower,.about),[data-screen=years] :is(.entry,.about),[data-screen=more] :is(.entry,.lower),:is([data-screen=plan],[data-screen=years]) #tip{display:none}
+body:not([data-screen=more]) .tools button:not(#undo){display:none}
+.answer{padding-block:max(14px,env(safe-area-inset-top)) 16px}.answer .top{margin-bottom:10px}
+body:not([data-screen=results]) #facts,body:not([data-screen=results]) .advice{display:none}
+body:not([data-screen=results]) h1{font-size:22px}body:not([data-screen=results]) .answer p{font-size:15px;margin-top:6px}
+.entry{padding-block:16px}[data-screen=plan] .entry{padding-inline:0}[data-screen=plan] .panel{border-radius:0;padding-inline:max(16px,env(safe-area-inset-left))}[data-screen=plan] .entry{padding-block:0}
+#steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:3px 16px}#steps button{flex:none}
+}
+@media print{nav,#tip,.phone{display:none!important}}
+</style></head><body data-screen="results">
+<section class="band answer">
+ <div class="top"><strong>Retirement planner</strong><div class="tabs tools"><button id="open">Open a file</button><button id="tofile">Save to a file</button><button id="share" hidden>Share this app</button><button id="print">Print</button><button id="undo">Undo</button><button id="reset">Start again</button></div></div>
+ <h1 id="head">Will the money last?</h1><p id="sub"></p>
+ <p class="advice"><small>A projection from the figures you enter, not financial advice.</small></p>
+ <div class="facts results" id="facts"></div>
+ <input type="file" id="file" accept=".json,application/json" hidden aria-label="Open a saved plan">
+ <div id="say" role="status"></div>
+</section>
+<section class="band" id="tip" hidden><p id="tiptext"></p><button id="install" hidden>Add to home screen</button><button id="tipclose">Not now</button></section>
+<section class="band entry"><div class="main">
+ <div id="left"><div id="intro"><h2>How it works</h2><ul><li>Work through About you, Savings, Income and Spending. It takes about ten minutes if you have your statements to hand.</li><li>You get three projections, unlucky, middle and lucky, and a replay of every market period since 1928.</li><li>The figures you enter stay on this device. Nothing you type is sent anywhere.</li><li>To keep a copy, move it to another device or hold plans for several people, use Save to a file.</li></ul><p class="tabs" style="margin-top:18px"><button class="phone start" data-screen="plan">Start my plan</button> <button id="example">See an example first</button></p></div><div class="results">
+  <div class="tabs" role="tablist" id="views"></div>
+  <div id="ctl"></div>
+  <div class="chart" id="chart"></div>
+  <div class="key" id="key"></div>
+  <div id="under"></div>
+ </div></div>
+ <div class="panel"><div class="tabs" role="tablist" id="steps"></div><div id="form"></div></div>
+</div></section>
+<section class="band lower results">
+ <div class="top"><h2 id="lowhead">Where each year's money comes from</h2><div><label for="path">Projection</label><select id="path" data-path><option value="unlucky">Unlucky</option><option value="middle">Middle</option><option value="lucky">Lucky</option></select></div></div>
+ <div class="tabs" role="tablist" id="lowtabs"></div><p class="soft" id="lownote" style="margin-top:12px"></p>
+ <div class="chart" id="incchart"></div><div class="key" id="inckey"></div>
+ <details><summary>Show every year as a table</summary><div class="scroll" id="table"></div></details>
+</section>
+<section class="band about"><h2>What this can and can't tell you</h2>
+ <ul><li>Everything is in today's money. This is a projection from your assumptions, not financial advice, and real life will differ from it.</li>
+ <li>For free, impartial guidance, try MoneyHelper, or Pension Wise if you are 50 or over. Get regulated advice before a big decision such as giving up a final salary pension.</li>
+ <li>Unlucky and lucky are the lower and upper quarter of expected average returns, applied evenly every year. There is about a one in four chance of doing worse than unlucky. The historic view shows what bad years early on would do.</li>
+ <li>Returns are BlackRock's 25-year sterling figures from November 2026: shares are the world outside the UK, bonds are global. Inflation is 2.9%, the UK average from 1989 to 2025. These do not update themselves.</li>
+ <li>The historic view uses US shares and bonds, from Professor Aswath Damodaran of NYU Stern. They did better than most countries over the last century.</li>
+ <li>Income tax uses the bands for England, Wales and Northern Ireland, not Scotland. Thresholds and pensions are assumed to rise with inflation. Thresholds are currently frozen, so real tax is likely to be a little higher, and some final salary pensions cap their yearly rises.</li>
+ <li>Savings are used in this order: cash, other investments, ISAs, then pensions. A quarter of each pension withdrawal is tax free, without checking the lifetime limit of £268,275. A pension inherited from someone who died at 75 or older is taxed in full.</li>
+ <li>Inheritance tax, National Insurance, means-tested benefits, council help with care costs and the value of your home are not counted.</li></ul>
+</section>
+<nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button></nav>
+<script src="history.js"></script><script src="plan.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
