@@ -63,6 +63,8 @@ ul{padding-left:20px;margin:12px 0 0;max-width:75ch}li{margin:6px 0}
 @media print{.answer button,.panel,.tabs,select,label[for=path]{display:none!important}.main{display:block}.scroll{max-height:none;overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .start{background:var(--ink);color:var(--bg);border-color:var(--ink)}.next{margin-top:18px;width:100%;background:var(--ink);color:var(--bg);border-color:var(--ink)}.item .add{font-size:15px;line-height:1.3;padding:8px}.panel .r2>.add{font-size:15px;line-height:1.3;padding:8px;height:100%}@media print{.next,#intro{display:none!important}}
 #tip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:14px;background:var(--mist);border-bottom:1px solid var(--line)}#tip p{flex:1 1 260px;font-size:15px}#tip button{background:var(--bg)}
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog h2{font-size:24px;margin-bottom:14px}ol{padding-left:26px;margin:16px 0}ol li{margin:12px 0;font-size:17px;padding-left:4px}ol svg{width:26px;height:26px;padding:3px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}dialog .note{background:var(--mist);margin-bottom:14px}dialog select{margin-top:8px}#copied{min-height:21px;font-size:14px}
 nav,.phone{display:none}
 /* Phones and upright tablets: one screen at a time, with a bar along the bottom */
 @media screen and (max-width:980px){
@@ -83,14 +85,14 @@ body:not([data-screen=results]) h1{font-size:22px}body:not([data-screen=results]
 @media print{nav,#tip,.phone{display:none!important}}
 </style></head><body data-screen="results">
 <section class="band answer">
- <div class="top"><strong>Retirement planner</strong><div class="tabs tools"><button id="open">Open a file</button><button id="tofile">Save to a file</button><button id="share" hidden>Share this app</button><button id="print">Print</button><button id="undo">Undo</button><button id="reset">Start again</button></div></div>
+ <div class="top"><strong>Retirement planner</strong><div class="tabs tools"><button id="open">Open a file</button><button id="tofile">Save to a file</button><button id="addhome" hidden>Add to home screen</button><button id="share" hidden>Send to a friend</button><button id="print">Print</button><button id="undo">Undo</button><button id="reset">Start again</button></div></div>
  <h1 id="head">Will the money last?</h1><p id="sub"></p>
  <p class="advice"><small>A projection from the figures you enter, not financial advice.</small></p>
  <div class="facts results" id="facts"></div>
  <input type="file" id="file" accept=".json,application/json" hidden aria-label="Open a saved plan">
  <div id="say" role="status"></div>
 </section>
-<section class="band" id="tip" hidden><p id="tiptext"></p><button id="install" hidden>Add to home screen</button><button id="tipclose">Not now</button></section>
+<section class="band" id="tip" hidden><p><strong>Put this on your home screen.</strong> It opens like an app and works without internet. It's best to do this before you enter your figures.</p><button id="install">Show me how</button><button id="tipclose">Not now</button></section>
 <section class="band entry"><div class="main">
  <div id="left"><div id="intro"><h2>How it works</h2><ul><li>Work through About you, Savings, Income and Spending. It takes about ten minutes if you have your statements to hand.</li><li>You get three projections, unlucky, middle and lucky, and a replay of every market period since 1928.</li><li>The figures you enter stay on this device. Nothing you type is sent anywhere.</li><li>To keep a copy, move it to another device or hold plans for several people, use Save to a file.</li></ul><p class="tabs" style="margin-top:18px"><button class="phone start" data-screen="plan">Start my plan</button> <button id="example">See an example first</button></p></div><div class="results">
   <div class="tabs" role="tablist" id="views"></div>
@@ -117,6 +119,13 @@ body:not([data-screen=results]) h1{font-size:22px}body:not([data-screen=results]
  <li>Savings are used in this order: cash, other investments, ISAs, then pensions. A quarter of each pension withdrawal is tax free, without checking the lifetime limit of £268,275. A pension inherited from someone who died at 75 or older is taxed in full.</li>
  <li>Inheritance tax, National Insurance, means-tested benefits, council help with care costs and the value of your home are not counted.</li></ul>
 </section>
+<dialog id="how" aria-labelledby="howhead"><h2 id="howhead">Add to your home screen</h2>
+<label for="way">Your device and browser. Change this if it's wrong.</label><select id="way"></select>
+<ol id="steplist"></ol>
+<p class="note" id="carry">Already typed in some figures? The new app starts blank. Use More, then Save to a file here first, then Open a file in the app.</p>
+<p class="soft">Can't find it? Another app may have opened this page. Copy the link and paste it into Safari, or Chrome on Android.</p>
+<div class="row r2"><input id="link" readonly aria-label="Link to this app"><button id="copy">Copy the link</button></div><div id="copied" role="status"></div>
+<button class="next" id="howclose">Close</button></dialog>
 <nav aria-label="Screens"><button data-screen="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>My plan</button><button data-screen="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-7"/></svg>Results</button><button data-screen="years" id="navyears"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20V5M20 20v-9"/></svg>Each year</button><button data-screen="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button></nav>
 <script>
 // Real (after inflation) yearly returns, 1928 to 2025, from Aswath Damodaran, NYU Stern (histretSP.xls, August 2026 file).
@@ -859,19 +868,48 @@ let w0 = ''; const seen = new ResizeObserver(() => { const n = $('chart').client
 
 </script>
 <script>
-/* Only in the phone and iPad app: works offline, home screen tip, sharing the link. */
+/* Only in the phone and iPad app: works offline, home screen steps, sharing the link. */
 {
-const el = id => document.getElementById(id), HIDE = 'retirement-planner-tip';
+const el = id => document.getElementById(id), HIDE = 'retirement-planner-tip', ua = navigator.userAgent;
 const inApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), apple = ipad || /iPhone|iPod/.test(ua), android = /Android/.test(ua);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Little pictures of the buttons to look for.
+const pic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SHARE = pic('<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>'), LINES = pic('<path d="M4 7h16M4 12h16M4 17h16"/>'), DOTS = pic('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'), UPDOTS = pic('<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>'), DOWN = pic('<path d="M6 9l6 6 6-6"/>'), PLUS = pic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>');
+const add = `Tap <b>Add to Home Screen</b> ${PLUS}.`, more = `The panel starts with people and apps to send to. Ignore those and tap <b>View More</b> ${DOWN}. If you don't see it, scroll the panel down.`, done = 'Leave <b>Open as Web App</b> switched on and tap <b>Add</b>.';
+// Apple changed where these buttons are in 2025 (version 26) and again in 2026 (version 27).
+const WAYS = {
+  i27: ['iPhone, Safari, iOS 27', [`Tap the three lines ${LINES} at the left of the address bar. If you can't see them, tap the address once to bring them back.`, `Tap <b>Share</b> ${SHARE}.`, more, add, done]],
+  i26: ['iPhone, Safari, iOS 26', [`Look for the Share button ${SHARE} at the bottom of the screen and tap it. If it isn't there, tap the three dots ${DOTS} beside the address, then <b>Share</b>.`, more, add, done]],
+  i18: ['iPhone, Safari, iOS 18 or older', [`Tap the Share button ${SHARE} in the middle of the bottom bar. If you can't see it, scroll up a little.`, 'The panel starts with people and apps to send to. Ignore those and scroll the panel down.', add, 'Tap <b>Add</b>.']],
+  p26: ['iPad, Safari, iPadOS 26 or 27', [`Tap the Share button ${SHARE} at the top of the screen, near the right.`, more, add, done]],
+  p18: ['iPad, Safari, iPadOS 18 or older', [`Tap the Share button ${SHARE} at the top right.`, 'Scroll the panel down.', add, 'Tap <b>Add</b>.']],
+  chrome: ['iPhone or iPad, Chrome', [`Tap the Share button ${SHARE} at the right of the address bar.`, more, add, 'Tap <b>Add</b>.']],
+  android: ['Android, Chrome', [`Tap the three dots ${UPDOTS} at the right of the address bar.`, 'Tap <b>Install and create shortcut</b>, then <b>Install</b>. On some phones this is called <b>Add to Home screen</b>.', 'Follow the steps on the screen.']],
+  inside: ['Opened from WhatsApp, Mail, Facebook or another app', ['You may be looking at this inside the other app, which often can\'t add it. Tap <b>Copy the link</b> below.', 'Open <b>Safari</b> on an iPhone or iPad, or <b>Chrome</b> on Android.', 'Tap the address bar, paste the link and go to it.', 'Tap <b>Show me how</b> there and follow the steps.']]
+};
+const version = +(/Version\/(\d+)/.exec(ua) || [])[1] || 0;
+const here = apple ? /CriOS/.test(ua) ? 'chrome' : !version || /FxiOS|EdgiOS|GSA|FBA[NV]|Instagram/.test(ua) ? 'inside' : ipad ? (version > 25 ? 'p26' : 'p18') : version > 26 ? 'i27' : version > 25 ? 'i26' : 'i18'
+  : /; wv\)|FBA[NV]|Instagram|SamsungBrowser|Firefox/.test(ua) ? 'inside' : 'android';
+const steps = k => { el('way').value = k; el('steplist').innerHTML = WAYS[k][1].map(s => `<li>${s}</li>`).join(''); el('carry').hidden = !'i27 i26 i18 p26 p18 chrome inside'.split(' ').includes(k); };
+el('way').innerHTML = Object.entries(WAYS).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('');
+el('way').addEventListener('change', e => steps(e.target.value));
+const how = () => { steps(here); el('link').value = new URL('./', location.href).href; el('copied').textContent = ''; el('how').showModal(); el('how').scrollTop = 0; };
+el('howclose').addEventListener('click', () => el('how').close());
+el('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(el('link').value); el('copied').textContent = 'Copied.'; }
+  catch { el('link').focus(); el('link').select(); el('copied').textContent = 'Press and hold the link, then tap Copy.'; }
+});
+
 let closed = false; try { closed = !!localStorage.getItem(HIDE); } catch {}
-const tip = text => { if (closed || inApp) return; el('tiptext').textContent = text; el('tip').hidden = false; };
-if (apple) tip('Keep this as an app: tap the Share button (it may be behind the ••• button), then Add to Home Screen. Do it before you enter your figures, because the app keeps its own copy and Safari can clear a plan that has not been opened for a week.');
-let ask = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; el('install').hidden = false; tip('Keep this as an app. It gets its own icon and works without internet.'); });
-addEventListener('appinstalled', () => { el('tip').hidden = true; });
-el('install').addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; el('tip').hidden = true; a.prompt(); await a.userChoice; });
+if (!inApp && (apple || android)) { el('addhome').hidden = false; el('tip').hidden = closed; }
+let ask = null;   // Android and computers can offer a one-tap install
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; el('install').textContent = 'Add it now'; el('addhome').hidden = false; if (!closed) el('tip').hidden = false; });
+addEventListener('appinstalled', () => { el('tip').hidden = el('addhome').hidden = true; });
+const start = async () => { if (!ask) return how(); const a = ask; ask = null; el('install').textContent = 'Show me how'; a.prompt(); await a.userChoice; };
+el('install').addEventListener('click', start); el('addhome').addEventListener('click', start);
 el('tipclose').addEventListener('click', () => { el('tip').hidden = true; try { localStorage.setItem(HIDE, '1'); } catch {} });
 if (navigator.share) {
   el('share').hidden = false;
